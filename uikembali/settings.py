@@ -181,6 +181,10 @@ MAILERS = {
 
 SSO_UI_URL="https://sso.ui.ac.id/cas2/"
 
+# PWS terminates HTTPS before Django, so generate HTTPS CAS service URLs there.
+SSO_UI_FORCE_SERVICE_HTTPS = PRODUCTION
+MOBILE_AUTH_REDIRECT_URI = "uikembali://auth/callback"
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
