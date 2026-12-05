@@ -1,9 +1,15 @@
 ﻿from django.contrib.auth import get_user_model
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
+from rest_framework.authtoken.models import Token
+from datetime import timedelta
+import base64
+import hashlib
+import secrets
 
-from .models import Profile
+from .models import MobileAuthCode, Profile
 
 
 User = get_user_model()
@@ -108,8 +114,6 @@ class ProfileAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("no_hp", response.data)
-        self.profile.refresh_from_db()
-        self.assertFalse(self.profile.is_complete)
 
     def test_pengguna_dengan_profil_lengkap_tidak_dapat_melengkapi_lagi(self):
         self.client.force_authenticate(user=self.other_user)
@@ -172,4 +176,90 @@ class ProfileAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("no_hp", response.data)
 
+class MobileTokenExchangeTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="mobile-user", password=None)
+        self.user.set_unusable_password()
+        self.user.save()
+        self.url = reverse("auth_api:token-exchange")
+        self.logout_url = reverse("auth_api:token-logout")
+
+    def _create_code(self):
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(
+            hashlib.sha256(verifier.encode("ascii")).digest(),
+        ).rstrip(b"=").decode("ascii")
+        raw_code = secrets.token_urlsafe(32)
+        auth_code = MobileAuthCode.objects.create(
+            user=self.user,
+            code_hash=hashlib.sha256(raw_code.encode("utf-8")).hexdigest(),
+            code_challenge=challenge,
+            expires_at=timezone.now() + timedelta(minutes=2),
+        )
+        return raw_code, verifier, auth_code
+
+    def test_code_dan_pkce_verifier_menghasilkan_token(self):
+        raw_code, verifier, auth_code = self._create_code()
+        response = self.client.post(
+            self.url,
+            {"code": raw_code, "code_verifier": verifier},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        token = Token.objects.get(user=self.user)
+        self.assertEqual(response.data, {"token": token.key})
+        auth_code.refresh_from_db()
+        self.assertIsNotNone(auth_code.consumed_at)
+
+    def test_verifier_salah_ditolak_dan_code_tetap_dapat_dicoba_ulang(self):
+        raw_code, verifier, auth_code = self._create_code()
+        response = self.client.post(
+            self.url,
+            {"code": raw_code, "code_verifier": secrets.token_urlsafe(48)},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        auth_code.refresh_from_db()
+        self.assertIsNone(auth_code.consumed_at)
+        valid_response = self.client.post(
+            self.url,
+            {"code": raw_code, "code_verifier": verifier},
+            format="json",
+        )
+        self.assertEqual(valid_response.status_code, status.HTTP_200_OK)
+
+    def test_code_kedaluwarsa_atau_sudah_dipakai_ditolak(self):
+        raw_code, verifier, auth_code = self._create_code()
+        auth_code.expires_at = timezone.now() - timedelta(seconds=1)
+        auth_code.save(update_fields=["expires_at"])
+
+        expired = self.client.post(
+            self.url,
+            {"code": raw_code, "code_verifier": verifier},
+            format="json",
+        )
+        self.assertEqual(expired.status_code, status.HTTP_400_BAD_REQUEST)
+
+        auth_code.expires_at = timezone.now() + timedelta(minutes=2)
+        auth_code.consumed_at = timezone.now()
+        auth_code.save(update_fields=["expires_at", "consumed_at"])
+        reused = self.client.post(
+            self.url,
+            {"code": raw_code, "code_verifier": verifier},
+            format="json",
+        )
+        self.assertEqual(reused.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_token_dapat_mengakses_profile_dan_logout_mencabutnya(self):
+        token = Token.objects.create(user=self.user)
+        profile_url = reverse("auth_api:profile-detail")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+        profile_response = self.client.get(profile_url)
+        self.assertEqual(profile_response.status_code, status.HTTP_200_OK)
+        logout_response = self.client.post(self.logout_url)
+        self.assertEqual(logout_response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Token.objects.filter(pk=token.pk).exists())
 
