@@ -10,4 +10,14 @@ urlpatterns = [
     path("items/<uuid:item_id>/", api_views.item_detail, name="item-detail"),
     path("items/<uuid:item_id>/ajukan/", api_views.item_request_create, name="item-request"),
     path("transactions/", api_views.transaction_list, name="transaction-list"),
+    path(
+        "transactions/<uuid:request_id>/terima/",
+        api_views.transaction_accept,
+        name="transaction-accept",
+    ),
+    path(
+        "transactions/<uuid:request_id>/tolak/",
+        api_views.transaction_reject,
+        name="transaction-reject",
+    ),
 ]
