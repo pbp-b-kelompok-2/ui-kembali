@@ -46,7 +46,7 @@ def _paginated_items(request, items):
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def transaction_list(request):
     """Riwayat transaksi: requests I made or received. ?type=ADOPSI|JUAL filters."""
@@ -63,7 +63,7 @@ def transaction_list(request):
 
 
 @api_view(["GET", "HEAD", "POST"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsOwnerOrReadOnly])
 def item_list(request):
     if request.method in ("GET", "HEAD"):
@@ -82,7 +82,7 @@ def item_list(request):
 
 
 @api_view(["GET"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def my_item_list(request):
     items = (
@@ -94,7 +94,7 @@ def my_item_list(request):
 
 
 @api_view(["GET", "HEAD", "PUT", "PATCH", "DELETE"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsOwnerOrReadOnly])
 def item_detail(request, item_id):
     item = get_object_or_404(Item.objects.select_related("owner"), pk=item_id)
@@ -126,7 +126,7 @@ def item_detail(request, item_id):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def item_request_create(request, item_id):
     """Ask the owner for an item ("Ajukan"). Mirrors katalog.views.request_create."""
@@ -155,7 +155,7 @@ def item_request_create(request, item_id):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def transaction_accept(request, request_id):
     """Accept an incoming request and reject the other requests for its item."""
@@ -186,7 +186,7 @@ def transaction_accept(request, request_id):
 
 
 @api_view(["POST"])
-@authentication_classes([TokenAuthentication, SessionAuthentication])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
 @permission_classes([IsAuthenticated])
 def transaction_reject(request, request_id):
     """Reject one incoming request owned by the authenticated user."""
