@@ -20,4 +20,14 @@ urlpatterns = [
         api_views.transaction_reject,
         name="transaction-reject",
     ),
+    path(
+        "transactions/<uuid:request_id>/batal/",
+        api_views.transaction_cancel,
+        name="transaction-cancel",
+    ),
+    path(
+        "transactions/<uuid:request_id>/selesai/",
+        api_views.transaction_complete,
+        name="transaction-complete",
+    ),
 ]
