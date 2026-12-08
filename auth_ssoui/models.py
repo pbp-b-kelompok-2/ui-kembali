@@ -66,3 +66,17 @@ class Profile(models.Model):
         if old_name and old_name != self.pfp.name:  # delete the replaced file
             storage = self.pfp.storage
             transaction.on_commit(lambda: storage.delete(old_name))
+
+
+class MobileAuthCode(models.Model):
+    """Short-lived, single-use CAS-to-mobile handoff code (never store raw code)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=64, unique=True)
+    code_challenge = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Mobile auth code for user {self.user_id}"
