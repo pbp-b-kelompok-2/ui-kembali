@@ -203,3 +203,55 @@ def transaction_reject(request, request_id):
         context={"request": request},
     )
     return Response(serializer.data)
+
+
+@api_view(["POST"])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def transaction_cancel(request, request_id):
+    """The requester cancels a waiting or accepted request (like request_cancel)."""
+    with transaction.atomic():
+        item_request = get_object_or_404(
+            ItemRequest.objects.select_for_update().select_related("item"),
+            pk=request_id,
+            requester=request.user,
+            status__in=[ItemRequest.Status.PENDING, ItemRequest.Status.DITERIMA],
+        )
+        if item_request.status == ItemRequest.Status.DITERIMA:
+            # The item was booked for this requester; make it available again.
+            item = item_request.item
+            item.status = Item.Status.TERSEDIA
+            item.save(update_fields=["status", "updated_at"])
+        item_request.status = ItemRequest.Status.DIBATALKAN
+        item_request.save(update_fields=["status", "updated_at"])
+
+    serializer = TransactionSerializer(
+        item_request,
+        context={"request": request},
+    )
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+@authentication_classes([SessionAuthentication, TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def transaction_complete(request, request_id):
+    """The owner confirms the handover of an accepted request (like request_complete)."""
+    with transaction.atomic():
+        item_request = get_object_or_404(
+            ItemRequest.objects.select_for_update().select_related("item"),
+            pk=request_id,
+            item__owner=request.user,
+            status=ItemRequest.Status.DITERIMA,
+        )
+        item_request.status = ItemRequest.Status.SELESAI
+        item_request.save(update_fields=["status", "updated_at"])
+        item = item_request.item
+        item.status = Item.Status.SELESAI
+        item.save(update_fields=["status", "updated_at"])
+
+    serializer = TransactionSerializer(
+        item_request,
+        context={"request": request},
+    )
+    return Response(serializer.data)
