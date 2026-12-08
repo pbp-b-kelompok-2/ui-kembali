@@ -91,6 +91,7 @@ Modul ini menjadi pusat katalog barang bekas yang diberikan atau dijual oleh mah
 - Pengajuan adopsi atau pembelian dengan status **Menunggu → Diterima → Selesai**, atau **Ditolak** dan **Dibatalkan**.
 - Pusat permintaan untuk melihat permintaan masuk dan keluar. Saat satu permintaan diterima, permintaan lain untuk barang yang sama otomatis ditolak.
 - Endpoint JSON untuk daftar barang (`/katalog/json/`) dan detail barang (`/katalog/<id>/json/`).
+- REST API untuk aplikasi mobile di `/api/v1/`: daftar dan detail barang (`items/`), barang saya (`items/mine/`), ajukan barang (`items/<id>/ajukan/`), riwayat transaksi (`transactions/`), serta aksi permintaan `terima/`, `tolak/`, `batal/`, dan `selesai/`. Endpoint ini menerima login sesi maupun token mobile.
 
 #### Keamanan
 
