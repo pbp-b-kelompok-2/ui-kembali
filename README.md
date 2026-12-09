@@ -178,6 +178,7 @@ API Django REST Framework tersedia di prefix `/api/forum/`:
 | Method | Endpoint | Akses / kegunaan |
 |---|---|---|
 | `GET` | `/api/forum/posts/` | Daftar posting; publik. Menerima `search` dan `ordering`. |
+| `GET` | `/api/forum/posts/saved/` | Daftar posting yang disimpan pengguna; perlu login. |
 | `POST` | `/api/forum/posts/` | Membuat posting; perlu login. |
 | `GET` | `/api/forum/posts/<id>/` | Detail posting; publik. |
 | `PATCH`, `DELETE` | `/api/forum/posts/<id>/` | Mengubah/menghapus posting sendiri; perlu login. |

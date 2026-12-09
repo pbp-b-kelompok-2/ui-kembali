@@ -18,16 +18,27 @@ def _save_post_attachments(post, uploads):
 
 
 def _attachment_data(file_field):
-    name = Path(file_field.name).name
+    name = Path(file_field.name or "").name or "Lampiran"
     extension = Path(name).suffix.lstrip(".").upper()
+    try:
+        url = file_field.url
+        size = file_field.size
+        available = True
+    except (OSError, ValueError):
+        # PWS may retain an attachment row after its uploaded file is lost.
+        # Keep the forum detail page usable and show an unavailable state.
+        url = ""
+        size = 0
+        available = False
     return {
-        "url": file_field.url,
+        "url": url,
         "name": name,
         "extension": extension,
         "is_image": extension.lower() in {
             "jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "avif"
         },
-        "size": file_field.size,
+        "size": size,
+        "available": available,
     }
 
 

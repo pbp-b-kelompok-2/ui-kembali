@@ -29,7 +29,11 @@
             <p>File yang sudah diunggah</p>
             {% for attachment in existing_attachments %}
             <div class="forum-existing-attachment" data-attachment-row>
+              {% if attachment.available %}
               <a href="{{ attachment.url }}" target="_blank" rel="noopener">{{ attachment.name }}</a>
+              {% else %}
+              <span>{{ attachment.name }} (tidak tersedia)</span>
+              {% endif %}
               <button
                 class="forum-attachment-delete-button"
                 type="button"
