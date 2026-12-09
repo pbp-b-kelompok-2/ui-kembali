@@ -11,3 +11,4 @@ pillow
 django-ratelimit
 requests
 djangorestframework~=3.18.3
+django-cors-headers
