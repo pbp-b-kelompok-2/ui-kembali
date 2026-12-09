@@ -39,9 +39,16 @@ SECRET_KEY = os.getenv(
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', str(not PRODUCTION)).lower() == 'true'
-# Local Django servers must still serve uploaded media when DEBUG is disabled
-# by the workstation environment. Keep media serving off in production by default.
-SERVE_MEDIA = os.getenv('SERVE_MEDIA', str(not PRODUCTION)).lower() == 'true'
+# Serve uploaded media files (item photos, profile pictures, forum attachments)
+# by default so deployments without an external object store (e.g., PWS) can serve
+# media directly; override with SERVE_MEDIA=False when using external media hosting.
+SERVE_MEDIA = os.getenv('SERVE_MEDIA', 'True').lower() == 'true'
+
+# PWS terminates HTTPS at its reverse proxy; trust X-Forwarded-Proto so
+# request.build_absolute_uri() generates https:// media/API URLs (required by
+# Android's default cleartext HTTP restriction).
+if PRODUCTION:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ALLOWED_HOSTS = env_list(
     'ALLOWED_HOSTS',
