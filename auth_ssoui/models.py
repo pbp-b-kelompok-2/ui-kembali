@@ -34,8 +34,8 @@ class Profile(models.Model):
     nama_panggilan = models.CharField(
         max_length=50,
         validators=[RegexValidator(
-            regex=r"^[A-Za-z]{3,}$",
-            message="Nama panggilan hanya boleh berisi huruf A-Z dan minimal 3 huruf.",
+            regex=r"^(?=(?:.*[A-Za-z]){3})[A-Za-z]+(?: [A-Za-z]+)*$",
+            message="Nama panggilan hanya boleh berisi huruf A-Z dan spasi, minimal 3 huruf.",
         )],
     )
     bio = models.CharField(max_length=160, blank=True)
