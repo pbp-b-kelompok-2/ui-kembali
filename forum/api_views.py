@@ -14,7 +14,7 @@ class IsAuthorOrReadOnly(permissions.BasePermission):
 
 
 class ForumPostViewSet(viewsets.ModelViewSet):
-    queryset = ForumPost.objects.select_related("author").all()
+    queryset = ForumPost.objects.select_related("author").prefetch_related("attachments").all()
     serializer_class = ForumPostSerializer
     permission_classes = (permissions.IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly)
     filter_backends = (SearchFilter, OrderingFilter)
