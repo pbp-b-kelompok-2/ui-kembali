@@ -2,12 +2,14 @@ from rest_framework import serializers
 from .models import Profile
 
 class ProfileSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source="user.id", read_only=True)
     username = serializers.CharField(source="user.username", read_only=True)
     pfp_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
         fields = (
+            "user_id",
             "username",
             "nama",
             "peran",
