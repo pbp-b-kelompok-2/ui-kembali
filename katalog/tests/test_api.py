@@ -60,8 +60,10 @@ class ItemAPITest(APITestCase):
         self.assertEqual(response.data["count"], 1)
         row = response.data["results"][0]
         self.assertEqual(row["id"], str(self.item.id))
+        self.assertEqual(row["owner_id"], self.owner.pk)
         self.assertNotIn("contact", row)
         self.assertFalse(row["is_owner"])
+        self.assertEqual(row["owner_id"], self.owner.pk)
 
     def test_logged_in_user_sees_contact_and_exact_coordinates(self):
         self.item.latitude = -6.361234
@@ -111,12 +113,19 @@ class ItemAPITest(APITestCase):
         self.client.force_authenticate(user=self.other)
         response = self.client.post(
             self.list_url,
-            {**self.payload, "owner": "owner", "status": "SELESAI", "latitude": 1},
+            {
+                **self.payload,
+                "owner": "owner",
+                "owner_id": self.owner.pk,
+                "status": "SELESAI",
+                "latitude": 1,
+            },
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         item = Item.objects.get(pk=response.data["id"])
         self.assertEqual(item.owner, self.other)
+        self.assertEqual(response.data["owner_id"], self.other.pk)
         self.assertEqual(item.status, Item.Status.TERSEDIA)
         self.assertAlmostEqual(item.latitude, -6.3730, places=3)  # "Margonda" built-in place
 

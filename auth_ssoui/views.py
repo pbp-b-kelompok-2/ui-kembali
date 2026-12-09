@@ -7,9 +7,6 @@ from urllib.parse import urlencode, urlunparse
 from datetime import timedelta
 
 from django.db.models import Q
-from django.db.models.fields import related_descriptors
-from asyncio import proactor_events
-from django.core.files import uploadedfile
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
@@ -21,7 +18,6 @@ from django.utils import timezone
 
 from .sso_compat import with_sso_ui, get_service_url, get_cas_client, get_protocol, authenticate as authenticate_cas
 from .models import *
-from .models import MobileAuthCode
 from .forms import *
 from .decorators import *
 
@@ -268,5 +264,3 @@ def profile_history(request):
         "profile/components/full_riwayat.html",
         {"page_obj": page_obj},
     )
-
-[[-1,0,1],[0,-1,-1],[3,1,-1]]
