@@ -50,7 +50,7 @@ class _ProfileInputSerializer(serializers.ModelSerializer):
 class ProfileEditSerializer(_ProfileInputSerializer):
     class Meta:
         model = Profile
-        fields = ("nama_panggilan", "no_hp", "titik_favorit", "bio")
+        fields = ("nama_panggilan", "pfp", "no_hp", "titik_favorit", "bio")
         extra_kwargs = {
             "nama_panggilan": {
                 "error_messages": {
@@ -70,7 +70,7 @@ class ProfileCompletionSerializer(_ProfileInputSerializer):
         model = Profile
         # Nama, faculty, and angkatan are synchronized from UI SSO and cannot
         # be supplied or overwritten by the client.
-        fields = ("nama_panggilan", "no_hp", "titik_favorit", "bio")
+        fields = ("nama_panggilan", "pfp", "no_hp", "titik_favorit", "bio")
         extra_kwargs = {
             "nama_panggilan": {
                 "error_messages": {
