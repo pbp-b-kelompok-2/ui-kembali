@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.authentication import SessionAuthentication
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.decorators import (
     api_view, authentication_classes, permission_classes,
 )
@@ -31,7 +31,7 @@ from .serializers import (
 )
 
 PAGE_SIZE = 10
-AUTH = [SessionAuthentication]
+AUTH = [SessionAuthentication, TokenAuthentication]
 
 
 class RRPagination(PageNumberPagination):

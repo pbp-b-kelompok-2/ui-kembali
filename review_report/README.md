@@ -92,8 +92,10 @@ Modul ini menyediakan web service Django REST Framework di bawah
 `api_urls.py`. View API memakai ulang `services.py`, sehingga aturan bisnis
 website dan aplikasi mobile identik.
 
-**Autentikasi:** `SessionAuthentication` (cookie sesi login, sama seperti API
-katalog). Permintaan tulis (POST/PUT/PATCH/DELETE) memerlukan header CSRF.
+**Autentikasi:** `SessionAuthentication` (cookie sesi login website) dan
+`TokenAuthentication` (header `Authorization: Token <key>` dari login SSO
+mobile), sama seperti API katalog. Dengan sesi, permintaan tulis
+(POST/PUT/PATCH/DELETE) memerlukan header CSRF; dengan token tidak perlu.
 **Pagination:** `?page=N`, 10 data per halaman. Bentuk respons daftar:
 `{"count", "page", "num_pages", "results": [...]}`.
 

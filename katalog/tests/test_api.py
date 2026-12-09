@@ -63,6 +63,7 @@ class ItemAPITest(APITestCase):
         self.assertEqual(row["owner_id"], self.owner.pk)
         self.assertNotIn("contact", row)
         self.assertFalse(row["is_owner"])
+        self.assertEqual(row["owner_id"], self.owner.pk)
 
     def test_logged_in_user_sees_contact_and_exact_coordinates(self):
         self.item.latitude = -6.361234
