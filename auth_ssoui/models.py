@@ -17,23 +17,27 @@ class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
     # dari SSO
-    nama = models.CharField(max_length=255, blank=True)
+    nama = models.CharField(max_length=255)
     peran = models.CharField(max_length=50, blank=True)
-    faculty = models.CharField(max_length=255, blank=True)
+    faculty = models.CharField(max_length=255)
 
     # diisi user
     pfp = models.ImageField(upload_to=pfp_upload_path, blank=True, null=True)
     no_hp = models.CharField(
         max_length=20,
-        blank=True,
         validators=[RegexValidator(r"^(\+62|62|0)8[0-9]{8,12}$", "Format nomor HP tidak valid, contoh: 081234567890")],
     )
     angkatan = models.CharField(
         max_length=4,
-        blank=True,
         validators=[RegexValidator(r"^20\d{2}$", "Isi dengan tahun 4 digit, contoh: 2025")],
     )
-    nama_panggilan = models.CharField(max_length=50, blank=True)
+    nama_panggilan = models.CharField(
+        max_length=50,
+        validators=[RegexValidator(
+            regex=r"^(?=(?:.*[A-Za-z]){3})[A-Za-z]+(?: [A-Za-z]+)*$",
+            message="Nama panggilan hanya boleh berisi huruf A-Z dan spasi, minimal 3 huruf.",
+        )],
+    )
     bio = models.CharField(max_length=160, blank=True)
     titik_favorit = models.CharField(max_length=255, blank=True)
 
@@ -66,3 +70,17 @@ class Profile(models.Model):
         if old_name and old_name != self.pfp.name:  # delete the replaced file
             storage = self.pfp.storage
             transaction.on_commit(lambda: storage.delete(old_name))
+
+
+class MobileAuthCode(models.Model):
+    """Short-lived, single-use CAS-to-mobile handoff code (never store raw code)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=64, unique=True)
+    code_challenge = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Mobile auth code for user {self.user_id}"

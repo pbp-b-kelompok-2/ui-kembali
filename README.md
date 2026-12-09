@@ -91,6 +91,7 @@ Modul ini menjadi pusat katalog barang bekas yang diberikan atau dijual oleh mah
 - Pengajuan adopsi atau pembelian dengan status **Menunggu → Diterima → Selesai**, atau **Ditolak** dan **Dibatalkan**.
 - Pusat permintaan untuk melihat permintaan masuk dan keluar. Saat satu permintaan diterima, permintaan lain untuk barang yang sama otomatis ditolak.
 - Endpoint JSON untuk daftar barang (`/katalog/json/`) dan detail barang (`/katalog/<id>/json/`).
+- REST API untuk aplikasi mobile di `/api/v1/`: daftar dan detail barang (`items/`), barang saya (`items/mine/`), ajukan barang (`items/<id>/ajukan/`), riwayat transaksi (`transactions/`), serta aksi permintaan `terima/`, `tolak/`, `batal/`, dan `selesai/`. Endpoint ini menerima login sesi maupun token mobile.
 
 #### Keamanan
 
@@ -169,6 +170,25 @@ Modul Forum menyediakan ruang bagi pengguna untuk berbagi diskusi, bertanya, dan
 #### Pengujian
 
 Test mencakup pencarian, filter, pengurutan, pagination, CRUD posting, unggah dan penghapusan lampiran, komentar dan balasan, like, simpan posting, serta pemeriksaan login dan kepemilikan.
+
+#### API Forum untuk aplikasi mobile
+
+API Django REST Framework tersedia di prefix `/api/forum/`:
+
+| Method | Endpoint | Akses / kegunaan |
+|---|---|---|
+| `GET` | `/api/forum/posts/` | Daftar posting; publik. Menerima `search` dan `ordering`. |
+| `POST` | `/api/forum/posts/` | Membuat posting; perlu login. |
+| `GET` | `/api/forum/posts/<id>/` | Detail posting; publik. |
+| `PATCH`, `DELETE` | `/api/forum/posts/<id>/` | Mengubah/menghapus posting sendiri; perlu login. |
+| `POST` | `/api/forum/posts/<id>/like/` | Toggle like; perlu login. |
+| `POST` | `/api/forum/posts/<id>/save/` | Toggle simpan; perlu login. |
+| `GET` | `/api/forum/comments/?post=<id>` | Daftar komentar untuk posting; publik. |
+| `POST` | `/api/forum/comments/` | Membuat komentar/balasan; perlu login. Body: `post`, `content`, opsional `parent`. |
+
+Endpoint menggunakan `TokenAuthentication` dan `SessionAuthentication` dari konfigurasi Django REST Framework. Aplikasi mobile mengirim token melalui header `Authorization: Token <key>`, sedangkan web dapat menggunakan sesi Django (termasuk token CSRF untuk request yang mengubah data).
+
+Request `POST` dan `PATCH` posting dapat menggunakan `multipart/form-data` untuk mengunggah satu atau beberapa gambar atau file melalui field `uploaded_attachments[0]`, `uploaded_attachments[1]`, dan seterusnya. Respons posting mengembalikan daftar lampiran pada field `attachments`.
 
 Jalankan seluruh test modul Forum dengan:
 

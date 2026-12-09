@@ -63,29 +63,25 @@ def get_additional_info(kd_org):
 
 def authenticate(ticket, client):
     import logging
-    from urllib.parse import urljoin, urlencode
+
+    from urllib.parse import urljoin, urlencode #TODO: to comment after debug
     logger = logging.getLogger(__name__)
 
+    #TODO: to comment after debug
     # Log the exact URL being sent to help debug 400 errors
     validate_url = urljoin(client.server_url, client.url_suffix)
     debug_params = urlencode({"ticket": ticket, "service": client.service_url})
     logger.warning("CAS validate URL: %s?%s", validate_url, debug_params)
 
+    #TODO: to not comment after debug
+    # # CAS tickets are bearer credentials; never write them to application logs.
+    # logger.debug("Validating CAS ticket for service URL: %s", client.service_url)
+
     try:
         username, attributes, _ = client.verify_ticket(ticket)
     except Exception as exc:
-        # The CAS server may return HTML instead of XML
-        # (e.g. when the service URL is not registered).
-        # Log the raw response for debugging and fail gracefully.
-        logger.error("CAS ticket verification failed: %s", exc)
-
-        # Try to capture the raw response for diagnosis
-        try:
-            raw = client.get_verification_response(ticket)
-            logger.error("Raw CAS response:\n%s", raw.decode("utf-8", errors="replace")[:2000])
-        except Exception:
-            pass
-
+        # Exception/response bodies may contain the bearer ticket or SSO attributes.
+        logger.error("CAS ticket verification failed (%s)", type(exc).__name__)
         return None
 
     if not username:
