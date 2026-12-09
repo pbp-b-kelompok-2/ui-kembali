@@ -186,7 +186,9 @@ API Django REST Framework tersedia di prefix `/api/forum/`:
 | `GET` | `/api/forum/comments/?post=<id>` | Daftar komentar untuk posting; publik. |
 | `POST` | `/api/forum/comments/` | Membuat komentar/balasan; perlu login. Body: `post`, `content`, opsional `parent`. |
 
-Endpoint memakai autentikasi session Django standar DRF. Untuk request tulis dari Flutter, klien harus mengirim autentikasi yang didukung backend dan token CSRF untuk session authentication.
+Endpoint menggunakan `TokenAuthentication` dan `SessionAuthentication` dari konfigurasi Django REST Framework. Aplikasi mobile mengirim token melalui header `Authorization: Token <key>`, sedangkan web dapat menggunakan sesi Django (termasuk token CSRF untuk request yang mengubah data).
+
+Request `POST` dan `PATCH` posting dapat menggunakan `multipart/form-data` untuk mengunggah satu atau beberapa gambar atau file melalui field `uploaded_attachments[0]`, `uploaded_attachments[1]`, dan seterusnya. Respons posting mengembalikan daftar lampiran pada field `attachments`.
 
 Jalankan seluruh test modul Forum dengan:
 

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Comment, ForumPost
+from .models import Comment, ForumAttachment, ForumPost
 
 
 class ForumPostSerializer(serializers.ModelSerializer):
@@ -10,13 +10,18 @@ class ForumPostSerializer(serializers.ModelSerializer):
     is_liked = serializers.SerializerMethodField()
     is_saved = serializers.SerializerMethodField()
     attachments = serializers.SerializerMethodField()
+    uploaded_attachments = serializers.ListField(
+        child=serializers.FileField(),
+        write_only=True,
+        required=False,
+    )
 
     class Meta:
         model = ForumPost
         fields = (
             "id", "title", "content", "category", "author", "created_at",
             "updated_at", "like_count", "comment_count", "is_liked", "is_saved",
-            "attachments",
+            "attachments", "uploaded_attachments",
         )
         read_only_fields = ("id", "author", "created_at", "updated_at")
 
@@ -43,6 +48,20 @@ class ForumPostSerializer(serializers.ModelSerializer):
                 self._attachment_data(attachment.file, str(attachment.pk))
             )
         return attachments
+
+    def create(self, validated_data):
+        uploads = validated_data.pop("uploaded_attachments", [])
+        post = super().create(validated_data)
+        for upload in uploads:
+            ForumAttachment.objects.create(post=post, file=upload)
+        return post
+
+    def update(self, instance, validated_data):
+        uploads = validated_data.pop("uploaded_attachments", [])
+        post = super().update(instance, validated_data)
+        for upload in uploads:
+            ForumAttachment.objects.create(post=post, file=upload)
+        return post
 
     def _attachment_data(self, file_field, key):
         name = file_field.name.rsplit("/", 1)[-1]
