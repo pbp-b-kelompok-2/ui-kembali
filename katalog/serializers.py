@@ -15,6 +15,7 @@ class ItemSerializer(serializers.ModelSerializer):
     """Contract between Django and the mobile app for one Item."""
 
     owner = serializers.CharField(source="owner.username", read_only=True)
+    owner_id = serializers.IntegerField(read_only=True)
     is_owner = serializers.SerializerMethodField()
     category_label = serializers.CharField(source="get_category_display", read_only=True)
     condition_label = serializers.CharField(source="get_condition_display", read_only=True)
@@ -24,7 +25,7 @@ class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         fields = [
-            "id", "owner", "is_owner",
+            "id", "owner", "owner_id", "is_owner",
             "name", "description",
             "category", "category_label", "condition", "condition_label",
             "photo", "photo_url",

@@ -1,6 +1,7 @@
 from django.contrib.auth.models import Permission
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from katalog.models import ItemRequest
@@ -242,3 +243,30 @@ class MetaApiTests(ApiCase):
         response = self.client.get(reverse("review_report_api:meta"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["report_categories"]), len(Report.Category.choices))
+
+
+class TokenAuthApiTests(ApiCase):
+    """The mobile app sends `Authorization: Token <key>` from SSO login."""
+
+    def use_token(self, user):
+        token, _ = Token.objects.get_or_create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+    def test_token_creates_review(self):
+        self.use_token(self.buyer)
+        response = self.client.post(
+            reverse("review_report_api:review-create", args=[self.deal.pk]),
+            {"rating": 5, "comment": GOOD_COMMENT}, format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["reviewer"], "buyer")
+
+    def test_token_lists_own_reviews(self):
+        self.use_token(self.buyer)
+        response = self.client.get(reverse("review_report_api:review-mine"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_invalid_token_is_rejected(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Token not-a-real-key")
+        response = self.client.get(reverse("review_report_api:review-mine"))
+        self.assertIn(response.status_code, (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN))
